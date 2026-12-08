@@ -459,8 +459,7 @@ function tatbestandSeite(e, verwandte) {
       <div class="zahlen">
         ${zahl(e.bussgeld ? e.bussgeld + " €" : "–", "Bußgeld")}
         ${zahl(e.punkte || "0", "Punkte")}
-        ${zahl(e.fahrverbot && e.fahrverbot !== "0"
-               ? e.fahrverbot.replace(/\s*M$/, " Monate") : "–", "Fahrverbot")}
+        ${zahl(e.fahrverbot && e.fahrverbot !== "0" ? monate(e.fahrverbot) : "–", "Fahrverbot")}
       </div>
       ${e.paragraphen ? `<div class="feld"><span>Rechtsgrundlage</span>${schuetze(e.paragraphen)}</div>` : ""}
       ${e.fahrzeugart ? `<div class="feld"><span>Fahrzeugart</span>${schuetze(e.fahrzeugart)}</div>` : ""}
@@ -710,7 +709,7 @@ console.log(`  ${zeichen.length} Zeichenseiten geschrieben`);
 // Suchindex: nur was gesucht oder angezeigt wird, die Paragraphen bleiben draussen.
 const index = daten.map((e) => ({
   n: e.nummer, t: e.text, g: e.bussgeld, p: e.punkte,
-  v: e.verstossart, f: e.fahrzeugart,
+  v: e.verstossart, f: e.fahrzeugart, fv: e.fahrverbot,
   s: (e.nummer + " " + e.text + " " + e.fahrzeugart)
       .toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[.,]/g, ""),
 }));
@@ -750,6 +749,13 @@ function vorrat(daten, wieViele) {
     gewaehlt.push(brauchbar[(i * 104729) % brauchbar.length]);
   }
   return gewaehlt;
+}
+
+/** "1 M" steht im Katalog fuer einen Monat. Einer ist ein Monat, nicht Monate. */
+function monate(wert) {
+  const zahl = parseInt(wert, 10);
+  if (!Number.isFinite(zahl)) return wert;
+  return zahl === 1 ? "1 Monat" : `${zahl} Monate`;
 }
 
 /** Eine Beispielkarte. */
